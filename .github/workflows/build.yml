@@ -1,0 +1,49 @@
+name: Build bundle
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish the .mpp under
+        default: v0.0.25
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  packages: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the patch bundle
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :patches:generatePatchesList --no-daemon
+          ./gradlew :patches:buildAndroid --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bundle
+          path: patches/build/release/*
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          files: |
+            patches/build/release/*.mpp
+            patches/build/release/*.cdx.json
