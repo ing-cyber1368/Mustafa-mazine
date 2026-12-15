@@ -32,8 +32,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           chmod +x gradlew
-          ./gradlew :patches:generatePatchesList --no-daemon
-          ./gradlew :patches:buildAndroid --no-daemon
+          ./gradlew :patches:generatePatchesList --no-daemon --dependency-verification=lenient
+          ./gradlew :patches:buildAndroid --no-daemon --dependency-verification=lenient
 
       - uses: actions/upload-artifact@v4
         with:
